@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Successful</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f0f9f0; }
+    h1 { color: green; }
+    p { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Payment Successful ✅</h1>
+  <p id="message">Verifying your payment...</p>
+
+  <script>
+    const queryParams = new URLSearchParams(window.location.search);
+    const trxref = queryParams.get('trxref');
+
+    if (!trxref) {
+      document.getElementById('message').textContent = "Transaction reference not found.";
+    } else {
+      // Call backend to verify payment
+      fetch(`https://invoice-gyz5.onrender.com/api/payment-success?trxref=${trxref}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            document.getElementById('message').textContent = "Thank you! Your payment has been verified.";
+          } else {
+            document.getElementById('message').textContent = "Payment verification failed. Please contact support.";
+          }
+        })
+        .catch(err => {
+          document.getElementById('message').textContent = "Error verifying payment. Try again later.";
+        });
+    }
+  </script>
+</body>
+</html>
